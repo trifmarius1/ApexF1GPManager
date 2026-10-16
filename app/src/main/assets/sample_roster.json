@@ -1,0 +1,48 @@
+{
+  "teams": [
+    {
+      "id": "TM_AUR",
+      "name": "Aurora Grand Prix",
+      "country": "GBR",
+      "primary": "#6C4CFF",
+      "secondary": "#E8E0FF",
+      "accent": "#00D4FF",
+      "budget": 110000000,
+      "hq": 3,
+      "aero": 81,
+      "chassis": 80,
+      "powerUnit": 84,
+      "pit": 82,
+      "personality": "TECHNICAL",
+      "goal": "MIDFIELD"
+    }
+  ],
+  "drivers": [
+    {
+      "id": "DRV_AVL",
+      "name": "Ada Volt",
+      "teamId": "TM_AUR",
+      "country": "GBR",
+      "pace": 86,
+      "raceCraft": 84,
+      "smoothness": 88,
+      "wet": 80,
+      "experience": 70,
+      "value": 9000000,
+      "number": 9
+    },
+    {
+      "id": "DRV_NVL",
+      "name": "Nico Vale",
+      "teamId": "TM_AUR",
+      "country": "ESP",
+      "pace": 83,
+      "raceCraft": 81,
+      "smoothness": 82,
+      "wet": 79,
+      "experience": 64,
+      "value": 6000000,
+      "number": 14
+    }
+  ]
+}
