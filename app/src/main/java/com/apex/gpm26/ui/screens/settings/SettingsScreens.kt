@@ -40,6 +40,7 @@ fun SettingsScreen(
     onMotion: (Boolean) -> Unit,
     onDelete: () -> Unit,
 ) {
+    var confirmDelete by remember { mutableStateOf(false) }
     ApexScaffold("Settings", onBack) { padding ->
         ScrollColumn(padding) {
             ApexCard {
@@ -75,13 +76,19 @@ fun SettingsScreen(
                 Text("Career ${career.careerId}", color = Color.White)
                 Text("Round ${career.currentRound}  ·  all data stays on this device.", color = MetallicSilver)
             }
-            GhostButton("Delete career") { onDelete() }
+            if (!confirmDelete) {
+                GhostButton("Delete career") { confirmDelete = true }
+            } else {
+                Text("Delete this career? This cannot be undone.", color = Color.White)
+                PrimaryButton("Confirm delete") { onDelete() }
+                GhostButton("Keep career") { confirmDelete = false }
+            }
         }
     }
 }
 
 @Composable
-fun RosterScreen(onBack: () -> Unit, onImported: (String) -> Unit) {
+fun RosterScreen(onBack: () -> Unit, onImported: (String) -> String) {
     val context = LocalContext.current
     var status by remember { mutableStateOf("Load the bundled sample or a JSON file in app storage.") }
     ApexScaffold("Custom Roster", onBack) { padding ->
@@ -96,8 +103,7 @@ fun RosterScreen(onBack: () -> Unit, onImported: (String) -> Unit) {
             PrimaryButton("Validate bundled sample") {
                 val sample = context.assets.open("sample_roster.json").bufferedReader().use { it.readText() }
                 val result = RosterImporter.parse(sample)
-                status = if (result.ok) "Ready: ${result.teams.size} teams, ${result.drivers.size} drivers." else result.errors.joinToString()
-                if (result.ok) onImported(sample)
+                status = if (result.ok) onImported(sample) else result.errors.joinToString()
             }
             GhostButton("Scan imports folder") {
                 val dir = File(context.filesDir, "imports").apply { mkdirs() }
@@ -105,8 +111,9 @@ fun RosterScreen(onBack: () -> Unit, onImported: (String) -> Unit) {
                 status = if (file == null) {
                     "No JSON in ${dir.absolutePath}"
                 } else {
-                    val result = RosterImporter.parse(file.readText())
-                    if (result.ok) "Loaded ${file.name}" else result.errors.joinToString()
+                    val raw = file.readText()
+                    val result = RosterImporter.parse(raw)
+                    if (result.ok) onImported(raw) else result.errors.joinToString()
                 }
             }
         }

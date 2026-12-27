@@ -153,6 +153,7 @@ class CareerController(
 
     fun prepareRace(): CareerState {
         val weekend = state.weekend ?: return state
+        if (weekend.raceResults.isNotEmpty()) return state
         var quali = weekend.quali
         if (quali.grid.isEmpty()) {
             if (quali.q1.isEmpty()) runQualifying(1)
@@ -250,6 +251,51 @@ class CareerController(
         val (next, result) = DriverMarket.negotiate(state, offer, rng)
         state = next
         return state to result
+    }
+
+    fun applyImportedRoster(
+        teams: List<com.apex.gpm26.model.TeamTemplate>,
+        drivers: List<com.apex.gpm26.model.DriverTemplate>,
+    ): Pair<CareerState, String> {
+        var teamHits = 0
+        var driverHits = 0
+        val nextTeams = state.teams.map { team ->
+            val imported = teams.firstOrNull { it.id == team.id } ?: return@map team
+            teamHits++
+            team.copy(
+                name = imported.name,
+                country = imported.country,
+                primary = imported.primary,
+                secondary = imported.secondary,
+                accent = imported.accent,
+            )
+        }
+        fun patchDriver(d: com.apex.gpm26.model.DriverState): com.apex.gpm26.model.DriverState {
+            val imported = drivers.firstOrNull { it.id == d.id } ?: return d
+            driverHits++
+            return d.copy(
+                name = imported.name,
+                country = imported.country,
+                pace = imported.pace,
+                raceCraft = imported.raceCraft,
+                smoothness = imported.smoothness,
+                wet = imported.wet,
+                experience = imported.experience,
+                number = imported.number,
+            )
+        }
+        state = state.copy(
+            teams = nextTeams,
+            drivers = state.drivers.map(::patchDriver),
+            freeAgents = state.freeAgents.map(::patchDriver),
+            lastSavedAt = now(),
+        )
+        val msg = if (teamHits == 0 && driverHits == 0) {
+            "Roster validated, but none of its IDs match this career. Nothing was renamed."
+        } else {
+            "Applied roster: $teamHits teams, $driverHits drivers updated."
+        }
+        return state to msg
     }
 
     fun signSponsor(id: String): CareerState {

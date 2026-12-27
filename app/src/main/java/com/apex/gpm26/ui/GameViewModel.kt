@@ -83,7 +83,31 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun closePodium() = mutate { it.closePodium() }
     fun finishDebrief() = mutate { it.finishDebrief() }
-    fun nextRound() = mutate { it.advanceToNextRound() }
+    fun nextRound() {
+        val c = controller ?: return
+        val weekend = c.state.weekend
+        if (weekend == null) {
+            viewModelScope.launch { _message.emit("No debrief to leave.") }
+            return
+        }
+        if (c.state.currentRound >= 24) {
+            mutate { it.finishDebrief() }
+            viewModelScope.launch { _message.emit("Season complete. The championship is closed.") }
+            return
+        }
+        mutate { it.advanceToNextRound() }
+    }
+
+    fun applyRoster(raw: String): String {
+        val parsed = com.apex.gpm26.roster.RosterImporter.parse(raw)
+        if (!parsed.ok) return parsed.errors.joinToString().ifBlank { "Roster could not be read." }
+        val c = controller ?: return "Start a career before applying a roster."
+        val (next, msg) = c.applyImportedRoster(parsed.teams, parsed.drivers)
+        publish(next)
+        persist()
+        viewModelScope.launch { _message.emit(msg) }
+        return msg
+    }
     fun focusRd(dept: RdDepartment) = mutate { it.focusRd(dept) }
     fun upgradeRd(dept: RdDepartment) = mutateMsg { it.upgradeRd(dept) }
     fun upgradeFacility(type: FacilityType) = mutateMsg { it.upgradeFacility(type) }

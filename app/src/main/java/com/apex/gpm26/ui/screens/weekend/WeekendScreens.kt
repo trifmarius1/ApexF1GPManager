@@ -178,10 +178,12 @@ fun QualiScreen(career: CareerState, busy: Boolean, onBack: () -> Unit, onRun: (
     ApexScaffold("Qualifying", onBack) { padding ->
         ScrollColumn(padding) {
             Text("Q1 drops five. Q2 drops five. Q3 sets the top twelve.", color = MetallicSilver)
+            val q1Done = !q?.q1.isNullOrEmpty()
+            val q2Done = !q?.q2.isNullOrEmpty()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TonalButton("Q1", Modifier.weight(1f)) { if (!busy) onRun(1) }
-                TonalButton("Q2", Modifier.weight(1f)) { if (!busy) onRun(2) }
-                TonalButton("Q3", Modifier.weight(1f)) { if (!busy) onRun(3) }
+                TonalButton("Q1", Modifier.weight(1f), enabled = !busy) { onRun(1) }
+                TonalButton("Q2", Modifier.weight(1f), enabled = !busy && q1Done) { onRun(2) }
+                TonalButton("Q3", Modifier.weight(1f), enabled = !busy && q2Done) { onRun(3) }
             }
             listOf("Q1" to q?.q1, "Q2" to q?.q2, "Q3" to q?.q3).forEach { (label, laps) ->
                 if (!laps.isNullOrEmpty()) {
@@ -262,12 +264,12 @@ fun LiveRaceScreen(
                         selected = career.raceSpeed == s,
                         onClick = { onSpeed(s) },
                         label = { Text("${s}×") },
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = ApexOrange, selectedLabelColor = Color.Black),
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = ApexOrange, selectedLabelColor = Color.White),
                     )
                 }
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                TimingTower(cars, playerTeamId = career.playerTeamId)
+                TimingTower(cars, playerTeamId = career.playerTeamId, fastestLapDriverId = snap?.fastestLapDriverId)
                 snap?.messages?.takeLast(3)?.forEach {
                     Text(it, color = MetallicSilver, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
                 }
@@ -277,7 +279,7 @@ fun LiveRaceScreen(
             onClick = { sheet = true },
             modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
             containerColor = ApexOrange,
-            contentColor = Color.Black,
+            contentColor = Color.White,
         ) {
             Icon(Icons.Filled.Tune, contentDescription = "Strategy")
         }
@@ -287,7 +289,7 @@ fun LiveRaceScreen(
         ModalBottomSheet(
             onDismissRequest = { sheet = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = Color(0xFF16161C),
+            containerColor = com.apex.gpm26.ui.theme.GraphiteSurface,
         ) {
             StrategyPanel(career, snap, circuit, crew.map { it.id }) { id, orders -> onOrders(id, orders) }
             Spacer(Modifier.height(24.dp))

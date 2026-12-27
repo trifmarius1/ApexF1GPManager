@@ -9,9 +9,16 @@ class RouteInventoryTest {
     @Test
     fun fifteenScreensExist() {
         assertTrue(AllRoutes.size >= 15)
-        listOf("splash", "dashboard", "hq", "rnd", "facilities", "market", "weekend", "quali", "race", "podium", "debrief", "standings", "roster", "settings", "onboarding").forEach {
+        listOf("splash", "dashboard", "hq", "rnd", "facilities", "market", "weekend", "quali", "race", "podium", "debrief", "standings", "roster", "settings", "onboarding", "garage", "factory", "team_select").forEach {
             assertTrue("missing $it", AllRoutes.any { r -> r.contains(it) })
         }
+    }
+
+    @Test
+    fun routesAreUniqueAndRegistered() {
+        assertEquals(AllRoutes.size, AllRoutes.toSet().size)
+        assertTrue(AllRoutes.contains("garage"))
+        assertTrue(AllRoutes.contains("team_select"))
     }
 
     @Test

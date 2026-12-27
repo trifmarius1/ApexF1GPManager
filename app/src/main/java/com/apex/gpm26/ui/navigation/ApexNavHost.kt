@@ -152,10 +152,7 @@ fun ApexNavHost(vm: GameViewModel) {
                         career = career,
                         onAccept = {
                             if (career == null) nav.navigate(Routes.ONBOARDING)
-                            else {
-                                vm.acceptDisclaimer()
-                                nav.navigate(Routes.DASHBOARD) { popUpTo(Routes.SPLASH) { inclusive = true } }
-                            }
+                            else nav.navigate(Routes.TEAM_SELECT)
                         },
                         onContinueCareer = {
                             nav.navigate(Routes.DASHBOARD) { popUpTo(Routes.SPLASH) { inclusive = true } }
@@ -284,7 +281,7 @@ fun ApexNavHost(vm: GameViewModel) {
                     StandingsScreen(c) { nav.popBackStack() }
                 }
                 composable(Routes.ROSTER) {
-                    RosterScreen(onBack = { nav.popBackStack() }, onImported = {})
+                    RosterScreen(onBack = { nav.popBackStack() }, onImported = { raw -> vm.applyRoster(raw) })
                 }
                 composable(Routes.SETTINGS) {
                     val c = career ?: return@composable
